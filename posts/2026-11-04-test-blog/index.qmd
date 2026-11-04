@@ -1,0 +1,36 @@
+---
+title: "Test blog post"
+description: "A short description of the blog"
+date: 11-04-2026
+categories: [Quarto, R, MEDS, Geospatial]
+bibliography: references.bib
+citation: 
+    url: https://emaliap.github.io/posts/2026-11-04-test-blog/
+image: profile.jpg
+draft: true # Determines if render on website
+---
+
+Here is where the blog post begins!
+
+
+### Method 1 to add footnote
+
+I am going to insert a footnote here[^1].
+
+[^1]: Here is footnote text.
+
+
+### Method 2 inline footnote
+
+Insert inline footnote here^[Here is inline footnote].
+
+
+```{r}
+1 + 1
+```
+
+
+### References
+
+This was explored in previous work [@csik2021]
+

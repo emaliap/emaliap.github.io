@@ -1,0 +1,13 @@
+# Re-render posts only when source changes
+freeze: auto 
+
+# Banner style title block
+title-block-banner: true 
+
+# Author info applied to all posts
+author: 
+    - name: Emalia Partlow
+      url: https://emaliap.github.io
+      affiliation: Master of Environmental Data Science @ Bren School, UCSB
+      affilitation-url: https://ucsb-meds.github.io/
+

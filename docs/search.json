@@ -12,5 +12,26 @@
     "title": "Emalia Partlow",
     "section": "",
     "text": "Hi! I’m Emalia (sounds like Emma + Lia). As a conservation ecologist and data scientist, my goal is to make a positive impact on natural systems and the communities that depend on them. I have worked on multiple projects aimed at understanding how climate change affects the biodiversity, resilience, and recovery of kelp forests and other aquatic ecosystems. I also specialize in long term monitoring of marine ecosystems, marine protected areas, and ecological restoration.\nIn my free time I enjoy surfing alongside leopard sharks, backpacking through the Sierras, and drawing the natural spaces I love to explore."
+  },
+  {
+    "objectID": "posts.html",
+    "href": "posts.html",
+    "title": "Blog",
+    "section": "",
+    "text": "Test blog post\n\n\n\nQuarto\n\nR\n\nMEDS\n\nGeospatial\n\n\n\nA short description of the blog\n\n\n\nEmalia Partlow\n\n\nNov 4, 2026\n\n\n\n\n\n\nNo matching items"
+  },
+  {
+    "objectID": "posts/2026-11-04-test-blog/index.html",
+    "href": "posts/2026-11-04-test-blog/index.html",
+    "title": "Test blog post",
+    "section": "",
+    "text": "Here is where the blog post begins!"
+  },
+  {
+    "objectID": "posts/2026-11-04-test-blog/index.html#footnotes",
+    "href": "posts/2026-11-04-test-blog/index.html#footnotes",
+    "title": "Test blog post",
+    "section": "Footnotes",
+    "text": "Footnotes\n\n\nHere is footnote text.↩︎\nHere is inline footnote↩︎"
   }
 ]

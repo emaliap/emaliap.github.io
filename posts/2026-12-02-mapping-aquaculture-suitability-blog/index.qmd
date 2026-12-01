@@ -5,7 +5,7 @@ date: 12-02-2026
 categories: [R, MEDS, Geospatial]
 bibliography: references.bib
 citation: 
-    url: https://emaliap.github.io/posts/posts/2026-12-02-mapping-aquaculture-suitability-blog/
+    url: https://emaliap.github.io/posts/2026-12-02-mapping-aquaculture-suitability-blog/
 image: aquaculture.jpeg
 draft: false # Determines if render on website
 warning: false

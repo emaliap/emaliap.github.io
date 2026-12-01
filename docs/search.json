@@ -7,6 +7,83 @@
     "text": "About this site"
   },
   {
+    "objectID": "posts/2026-12-02-mapping-aquaculture-suitability-blog/index.html",
+    "href": "posts/2026-12-02-mapping-aquaculture-suitability-blog/index.html",
+    "title": "Mapping Aquaculture Suitability",
+    "section": "",
+    "text": "Kelp aquaculture (Photo by Greenwave)"
+  },
+  {
+    "objectID": "posts/2026-12-02-mapping-aquaculture-suitability-blog/index.html#introduction",
+    "href": "posts/2026-12-02-mapping-aquaculture-suitability-blog/index.html#introduction",
+    "title": "Mapping Aquaculture Suitability",
+    "section": "Introduction",
+    "text": "Introduction\nMarine aquaculture is important for supporting the production of sustainable seafood as well as the restoration of threatened marine species. Commercial aquaculture is growing rapidly in response to high protein demands and a need for sustainable alternatives to land-based meat production (Hall 2011). Designing restorative aquaculture that provides direct ecological benefits to the environment is increasingly important given the loss of coastal habitats and ecosystem function from anthropogenic and climate impacts (The Nature Conservancy 2021). Even though marine aquaculture presents a significant opportunity for sustainable food production and environmental impact mitigation, large-scale open-ocean farms are not yet common and little is known about the capacity for their expansion (Gentry 2017).\nHere, I develop a function in R to determine which Exclusive Economic Zones (EEZ) on the West Coast of the United States are best suited for marine aquaculture of important species. The function outputs a map of suitable aquaculture locations based on the ideal range of suitable sea surface temperature (SST) and depth values for a target species. I demonstrate the function to investigate two important species in commercial restorative aquaculture: oysters and kelp."
+  },
+  {
+    "objectID": "posts/2026-12-02-mapping-aquaculture-suitability-blog/index.html#about-the-data",
+    "href": "posts/2026-12-02-mapping-aquaculture-suitability-blog/index.html#about-the-data",
+    "title": "Mapping Aquaculture Suitability",
+    "section": "About the data",
+    "text": "About the data\n\nExclusive economic zones\nThe data on US West Coast EEZ maritime boundaries were sourced from Marineregions.org. EEZ polygons were used when calculating the total suitable aquaculture area per region.\n\n\nSea surface temperature\nAverage annual sea surface temperature (SST) data from 2008 to 2012 were sourced from NOAA’s 5km Daily Global Satellite Sea Surface Temperature Anomaly v3.1. SST data were used when selecting ideal temperature zones for a certain species.\n\n\nBathymetry\nOcean depth data were sourced from General Bathymetric Chart of the Oceans (GEBCO). The raster stores depth below sea level as negative elevation. Bathymetry data were used when selecting ideal depth zones for a certain species."
+  },
+  {
+    "objectID": "posts/2026-12-02-mapping-aquaculture-suitability-blog/index.html#methods",
+    "href": "posts/2026-12-02-mapping-aquaculture-suitability-blog/index.html#methods",
+    "title": "Mapping Aquaculture Suitability",
+    "section": "Methods",
+    "text": "Methods\nThe workflow for mapping suitable aquaculture area in West Coast EEZ regions was streamlined into one function that could be applied to multiple species.\nOutside of the function, the necessary packages, West Coast EEZ shapefile, bathymetry raster, and yearly SST rasters, were imported.\n\n\nCode\n# Load necessary packages\nlibrary(terra)\nlibrary(tidyverse)\nlibrary(sf)\nlibrary(tmap)\n\n# Read in the data\neez &lt;- st_read('data/wc_regions_clean.shp')\nsst_2008 &lt;- rast('data/average_annual_sst_2008.tif')\nsst_2009 &lt;- rast('data/average_annual_sst_2009.tif')\nsst_2010 &lt;- rast('data/average_annual_sst_2010.tif')\nsst_2011 &lt;- rast('data/average_annual_sst_2011.tif')\nsst_2012 &lt;- rast('data/average_annual_sst_2012.tif')\ndepth &lt;- rast('data/depth.tif')\n\n\nWithin the function, the map is generated in three steps: (1) processing the data, (2) identifying locations with suitable depth and SST conditions for the species, and (3) determining the total suitable aquaculture area within each EEZ. These steps are broken down below.\n\nData processing\n\nCombine all yearly SST rasters into one stacked raster.\nReproject the Coordinate Reference Systems (CRS), resolution, and extent of the SST, depth, and EEZ datasets to match.\nCalculate mean SST from 2008 to 2012 with the stacked SST raster and converted from Kelvin to Celcius.\nStack the depth and SST rasters now that their resolutions, extents, and CRSs match.\n\n\n\nFind suitable aquaculture locations\n\nReclassify SST and depth data into locations that are suitable (classified as 1) and unsuitable (classified as 0) for the species.\nRe-stack the classified rasters.\nCalculate the locations that satisfy both SST and depth conditions by multiplying the values of the cells (1 = suitable depth and SST, 0 = does not satisfy both conditions).\n\n\n\nDetermine total suitable area within each EEZ\n\nConvert the West Coast EEZ polygons into a raster that matches the extent, resolution, and CRS of the suitable locations raster. Each cell is labeled with the corresponding EEZ region.\nCalculate the area of each EEZ cell in km^2, excluding cells that are not within a suitable SST and depth location.\nMask areas that are not suitable depth and SST locations.\nSum the total suitable area for each EEZ region and join it with the original EEZ dataframe.\nPlot the map of EEZ regions shaded by the total amount of suitable aquaculture area\n\n\n\nCompleted function\nThe function’s inputs include the target species name and their optimal SST and depth ranges. Maximum and minimum temperatures must be in degrees Celsius, while maximum and minimum depths must be in meters. The function’s output is a map of the West Coast EEZ regions shaded by the total amount of suitable aquaculture area for the target species in that zone.\n\nsuitable_aquaculture_eez &lt;- function(\n  # Define function arguments\n  species,\n  sst_min,\n  sst_max,\n  depth_min,\n  depth_max\n) {\n\n  # Stack sst rasters\n  sst &lt;- c(sst_2008, sst_2009, sst_2010, sst_2011, sst_2012)\n\n  # Reproject depth to match sst CRS, resolution, extent\n  depth_reprojected &lt;- project(depth, sst)\n\n  # Reproject eez to match sst CRS, resolution, extent\n  eez_reprojected &lt;- st_transform(eez, crs(sst))\n\n  # Take the mean SST from 2008-2012\n  mean_sst &lt;- app(sst, fun = mean, na.rm = TRUE)\n\n  # Convert average SST from Kelvin to Celsius\n  mean_sst_c &lt;- mean_sst - 273.15\n\n  # Stack depth and sst rasters\n  sst_depth &lt;- c(mean_sst_c, depth_reprojected)\n\n  # Reclassify SST and depth data into locations that are suitable for the species\n  rcl_depth &lt;- matrix(\n    c(\n      -Inf,\n      -depth_max,\n      0, # Not suitable\n      -depth_max,\n      -depth_min,\n      1, # Suitable\n      -depth_min,\n      Inf,\n      0 # Not suitable\n    ),\n    ncol = 3,\n    byrow = TRUE\n  )\n\n  rcl_sst &lt;- matrix(\n    c(\n      -Inf,\n      sst_min,\n      0, # Not suitable\n      sst_min,\n      sst_max,\n      1, # Suitable\n      sst_max,\n      Inf,\n      0 # Not suitable\n    ),\n    ncol = 3,\n    byrow = TRUE\n  )\n\n  # Apply zone classification\n  depth_zones &lt;- classify(depth_reprojected, rcl = rcl_depth)\n  sst_zones &lt;- classify(mean_sst_c, rcl = rcl_sst)\n\n  # Stack classified rasters\n  suitable_zones &lt;- c(sst_zones, depth_zones)\n\n  # Calculate locations that satisfy both SST and depth conditions\n  best_zone &lt;- lapp(suitable_zones, fun = function(s, d) s * d)\n  names(best_zone) &lt;- \"suitable_sst_depth\"\n\n  # Convert EEZ regions to raster cells\n  eez_raster &lt;- rasterize(eez_reprojected, best_zone, field = 'rgn_id')\n\n  # Find area of cells\n  area &lt;- cellSize(best_zone, unit = 'km', mask = TRUE)\n\n  # Select suitable depth and sst zone cells within West Coast EEZs\n  eez_masked &lt;- mask(area, best_zone, maskvalue = 0)\n\n  # Summarize cell size variation across the extent\n  zonal_area &lt;- zonal(eez_masked, eez_raster, fun = \"sum\", na.rm = TRUE)\n\n  # Join suitable area onto original vector eez data frame\n  map &lt;- left_join(eez_reprojected, zonal_area, by = 'rgn_id')\n\n  # Create a map of EEZ regions colored by amount of suitable area\n  aquaculture_map &lt;- tm_shape(map) +\n    tm_basemap('OpenStreetMap') +\n    tm_polygons(\n      fill = 'area', # Fill polygons based on suitable area\n      fill.legend = tm_legend(\n        title = 'Suitable area (km^2)',\n        position = tm_pos_out('right', 'center')\n      )\n    ) +\n    tm_compass(position = c('right', 'top')) +\n    tm_scalebar(position = c('left', 'bottom')) +\n    tm_title(paste('Suitable', species, 'aquaculture area within each EEZ'), fontface = \"bold\") +\n    tm_legend(position = tm_pos_out('right', 'center'))\n\n  return(aquaculture_map)\n}"
+  },
+  {
+    "objectID": "posts/2026-12-02-mapping-aquaculture-suitability-blog/index.html#results",
+    "href": "posts/2026-12-02-mapping-aquaculture-suitability-blog/index.html#results",
+    "title": "Mapping Aquaculture Suitability",
+    "section": "Results",
+    "text": "Results\n\n\n\nOyster aquaculture (Photo by Surfrider Foundation)\n\n\n\nOyster map\nOyster’s ideal growing conditions are 11 to 30 degrees Celsius and 0 to 70 meters. The map displays that the Central California EEZ has the highest amount of suitable area for oyster aquaculture, with 4,000 to 5,000 km^2 of suitable habitat. The Northern California EEZ has the least amount of suitable area, with less than 1,000 km^2 of suitable habitat.\n\n\nCode\n# Oyster map\nsuitable_aquaculture_eez(\n  species = 'oyster',\n  sst_min = 11,\n  sst_max = 30,\n  depth_min = 0,\n  depth_max = 70\n)\n\n\n\n\n\n\n\n\n\n\n\nGiant kelp map\nGiant kelp (Macrocystis pyrifera) grows best between 5 to 20 degrees Celsius and 6 to 30 meters. The map displays that the Washington EEZ has the highest amount of suitable area for giant kelp aquaculture, with 2,500 to 3,000 km^2 of suitable habitat. The second most suitable EEZ is located in Central California, with 1,000 - 1,500 km^2 of suitable aquaculture area. Oregon, Northern California, and Southern California all have less than 1,000 km^2 of suitable habitat within their region’s EEZ.\n\n\nCode\n# Kelp map\nsuitable_aquaculture_eez(\n  species = 'giant kelp',\n  sst_min = 5,\n  sst_max = 20,\n  depth_min = 6,\n  depth_max = 30\n)"
+  },
+  {
+    "objectID": "posts/2026-12-02-mapping-aquaculture-suitability-blog/index.html#discussion",
+    "href": "posts/2026-12-02-mapping-aquaculture-suitability-blog/index.html#discussion",
+    "title": "Mapping Aquaculture Suitability",
+    "section": "Discussion",
+    "text": "Discussion\nMapping suitable species aquaculture zones along West Coast EEZ regions is important for assessing where there are opportunities to develop restorative commercial aquaculture farms. These results demonstrate how the R function can be used to address knowledge gaps about open-ocean aquaculture capacity. However, the function bases suitability only on SST and depth. Future analyses should incorporate additional environmental factors (e.g., dissolved oxygen) and human uses (e.g., marine protected areas) to identify sites that are both biologically suitable and practical to permit. Spatial planning of this kind helps turn restorative aquaculture from an idea into practice. For example, Ocean Rainforest recently secured permits to begin farming giant kelp in a NOAA identified Aquaculture Opportunity Area off Ventura Harbor in California(NOAA Fisheries 2026). As spatial planning tools become more refined, they can guide the growth of effective aquaculture that produces sustainable seafood and restores coastal ecosystems.\n\n\n\nKelp aquaculture (Photo by Global Seafood Alliance)"
+  },
+  {
+    "objectID": "posts/2026-12-02-mapping-aquaculture-suitability-blog/index.html#github",
+    "href": "posts/2026-12-02-mapping-aquaculture-suitability-blog/index.html#github",
+    "title": "Mapping Aquaculture Suitability",
+    "section": "Github",
+    "text": "Github\nThe repository containing all of the code and data for this analysis can be found here."
+  },
+  {
+    "objectID": "posts/2026-12-02-eaton-palisades-fires-blog/index.html",
+    "href": "posts/2026-12-02-eaton-palisades-fires-blog/index.html",
+    "title": "Eaton and Palisades Fires Analysis",
+    "section": "",
+    "text": "Palisades fire (Photo by Rolling Stone)"
+  },
+  {
+    "objectID": "posts/2026-12-02-eaton-palisades-fires-blog/index.html#introduction",
+    "href": "posts/2026-12-02-eaton-palisades-fires-blog/index.html#introduction",
+    "title": "Eaton and Palisades Fires Analysis",
+    "section": "Introduction",
+    "text": "Introduction\nBackground info on fires\nThis analysis includes two parts:\n\nVisualizing fire scars through false color\n\n\nThe repository containing all of the code and data for this analysis can be found here"
+  },
+  {
+    "objectID": "posts/2026-12-02-eaton-palisades-fires-blog/index.html#visualizing-fire-scars-through-false-color",
+    "href": "posts/2026-12-02-eaton-palisades-fires-blog/index.html#visualizing-fire-scars-through-false-color",
+    "title": "Eaton and Palisades Fires Analysis",
+    "section": "Visualizing fire scars through false color",
+    "text": "Visualizing fire scars through false color\nPurpose:\nVisualize the fire boundaries and the false color image of fires scars for the Eaton and Palisades Fires.\nHighlights:\n\nData exploration\nTrue color image map of the fire area\nFalse color image map of the fire area\nFinal map including the fire boundaries and a false color image highlighting fire scars\n\n\nFire perimeter data exploration\nThe fire boundary data, Eaton_Perimeter_20250121.shp and Palisades_Perimieter_20250121.shp, includes polygons of the fire burn perimeters. These data were collected by CAL FIRE.\nThe Eaton and Palisades shape files each contain 1 row containing the multipolygon for the fire’s boundary. These data are geographic with a CRS of EPSG:4269.\n\n\nCode\n# Import necessary packages\nimport os\nimport pandas as pd\nimport geopandas as gpd\nimport xarray as xr\nimport numpy as np\nimport matplotlib.pyplot as plt\n\n# Import boundary data for the Eaton fire\nfp_eaton = os.path.join('data', 'Eaton_Perimeter_20250121', 'Eaton_Perimeter_20250121.shp')\neaton = gpd.read_file(fp_eaton) \n\n# Import boundary data for the Palisades fire\nfp_palisades = os.path.join('data', 'Palisades_Perimieter_20250121', 'Palisades_Perimieter_20250121.shp')\npalisades = gpd.read_file(fp_palisades) \n\n\n\n# Print Eaton and Palisades CRS\nprint('Eaton CRS:', eaton.crs)\nprint('Palisades CRS:',palisades.crs)\n\n\n# View the first few rows of the boundary dataframes\neaton.head(3)\npalisades.head(3)\n\n\n\nNetCDF data exploration\nThe false color image fire scars data, landsat8-2025-02-23-palisades-eaton.nc, includes values of surface reflectance bands (red, green, blue, near-infrared and shortwave infrared). These data were collected by the Landsat 8 satellite.\nThe landsat data are contained in an xarray dataset. The dimensions are: (y: 1418, x: 2742). The coordinates are: x, y, and time. The variables are: red, green, blue, nir08, swir22, and spatial_ref.\n\n\nCode\n# Import landsat data\nlandsat = xr.open_dataset('data/landsat8-2025-02-23-palisades-eaton.nc')\n\n\n\n# Check if the landsat xarray is a geospatial object\nprint('landsat xarray CRS: ', landsat.rio.crs)\n\n# Access the landsat geospatial information stored in the spatial_ref variable\nprint('landsat CRS stored in spatial_ref: ', landsat.spatial_ref.crs_wkt)\n\n\n# View the landsat data\nlandsat\n\nThe landsat data ___, so the geospatial information needs to be restored.\n\n# Recover geospatial information for landsat xarray\nlandsat.rio.write_crs('EPSG:32611', inplace=True)\nprint('Updated landsat xarray CRS: ', landsat.rio.crs)\n\n\n\nTrue color image map of the fire area\nTo create a true color image of the fire scars without warnings, the extreme values were removed and NA values were replaced by zeros. The outliers were created by cloud cover.\n\n# Identify which bands have nan values\nnp.isnan(landsat[['red', 'green', 'blue', 'nir08', 'swir22']]).sum()\n\n# Replace nan values with 0 and check it worked\nlandsat = landsat.fillna(0)\nnp.isnan(landsat[['red', 'green', 'blue', 'nir08', 'swir22']]).sum()\n\n\n# Plot true color image\nfig, ax = plt.subplots(figsize=(10,5))\n\nlandsat[['red', 'green', 'blue']].to_dataarray().plot.imshow(robust=True) # Adjust scale used for plotting, ignoring extreme values\n\nplt.xlabel('x coordinates (meter)')\nplt.ylabel('y coordinates (meter)')\nplt.title('True color image of the Eaton and Palisades Fire scars')\n\nplt.show()\n\n\n\nFalse color image map of the fire area\nTo create a false color image of the fires, the infrared bands were assigned to visible colors.\n\n# Plot new false color image\nfig, ax = plt.subplots(figsize=(10,5))\n\nlandsat[['swir22', 'nir08', 'red']].to_dataarray().plot.imshow(robust=True)\n\nplt.xlabel('x coordinates (meter)')\nplt.ylabel('y coordinates (meter)')\nplt.title('False color image of the Eaton and Palisades Fire scars')\n\nplt.show()\n\n\n\nMap of fire boundaries and false color image fire scars\nAfter reprojecting the CRSs of the fire boundaries to match the landsat data, the three datasets can be mapped together.\n\n# Reproject CRSs of eaton and palisades perimeters to match landsat\neaton.to_crs('EPSG:32611', inplace=True)\npalisades.to_crs('EPSG:32611', inplace=True)\n\n# Check that all dataframes have matching CRSs \nassert eaton.crs == palisades.crs\nassert eaton.crs == landsat.rio.crs\n\n\n# Plot new false color image\nfig, ax = plt.subplots(figsize=(10,5))\n\n# False color image of fire scars\nlandsat[['swir22', 'nir08', 'red']].to_dataarray().plot.imshow(robust=True)\n\n# Eaton fire boundary\neaton.boundary.plot(ax=ax,\n                    color='red')\n\n# Palisades fire boundary\npalisades.boundary.plot(ax=ax,\n                        color='red')\n\n# Add labels for fire bounaries\nax.text(eaton.geometry.get_coordinates().max().iloc[0], eaton.geometry.get_coordinates().max().iloc[1]+2000, 'Eaton Fire', fontsize=15, fontweight='bold', color='white', ha='right')\nax.text(palisades.geometry.get_coordinates().max().iloc[0], palisades.geometry.get_coordinates().max().iloc[1]+2000, 'Palisades Fire', fontsize=15, fontweight='bold', color='white', ha='right')\n\nplt.xlabel('x coordinates (meter)')\nplt.ylabel('y coordinates (meter)')\nplt.title('Eaton and Palisades Fire boundaries and scars')\n\nplt.show()\n\nThe map displays the boundaries of the Eaton and Palisades Fires, with bold red lines, that occured in LA county during January, 2025. The underlying false color image visualizes the extent of the resulting fire scars. Burned areas reflect shortwave infrared wavelengths, which were assigned to the red channel in the image. Healthy vegetation reflects near-infrared wavelengths, which were assigned to the green channel in the image."
+  },
+  {
+    "objectID": "posts/2026-12-02-eaton-palisades-fires-blog/index.html#references",
+    "href": "posts/2026-12-02-eaton-palisades-fires-blog/index.html#references",
+    "title": "Eaton and Palisades Fires Analysis",
+    "section": "References",
+    "text": "References\nPlanetary Computer. (1982 – Present). Landsat Collection 2 (Level-2). Microsoft. 10.5066/P9OGBGM6\nCAL FIRE (2025). Palisades and Eaton Dissolved Fire Perimeters. ArcGIS Hub. https://hub.arcgis.com/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about"
+  },
+  {
     "objectID": "index.html",
     "href": "index.html",
     "title": "Emalia Partlow",
@@ -18,20 +95,6 @@
     "href": "posts.html",
     "title": "Blog",
     "section": "",
-    "text": "Test blog post\n\n\n\nQuarto\n\nR\n\nMEDS\n\nGeospatial\n\n\n\nA short description of the blog\n\n\n\nEmalia Partlow\n\n\nNov 4, 2026\n\n\n\n\n\n\nNo matching items"
-  },
-  {
-    "objectID": "posts/2026-11-04-test-blog/index.html",
-    "href": "posts/2026-11-04-test-blog/index.html",
-    "title": "Test blog post",
-    "section": "",
-    "text": "Here is where the blog post begins!"
-  },
-  {
-    "objectID": "posts/2026-11-04-test-blog/index.html#footnotes",
-    "href": "posts/2026-11-04-test-blog/index.html#footnotes",
-    "title": "Test blog post",
-    "section": "Footnotes",
-    "text": "Footnotes\n\n\nHere is footnote text.↩︎\nHere is inline footnote↩︎"
+    "text": "Eaton and Palisades Fires Analysis\n\n\n\nPython\n\nMEDS\n\nGeospatial\n\n\n\nDESCRIPTION\n\n\n\nEmalia Partlow\n\n\nDec 2, 2026\n\n\n\n\n\n\n\n\n\n\n\n\n\nMapping Aquaculture Suitability\n\n\n\nR\n\nMEDS\n\nGeospatial\n\n\n\nDeveloping a function in R to map suitable aquaculture area within West Coast EEZ for target species\n\n\n\nEmalia Partlow\n\n\nDec 2, 2026\n\n\n\n\n\n\nNo matching items"
   }
 ]

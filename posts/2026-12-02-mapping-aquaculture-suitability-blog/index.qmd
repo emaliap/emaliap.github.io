@@ -1,0 +1,242 @@
+---
+title: "Mapping Aquaculture Suitability"
+description: "Developing a function in R to map suitable aquaculture area within West Coast EEZ for target species"
+date: 12-02-2026
+categories: [R, MEDS, Geospatial]
+bibliography: references.bib
+citation: 
+    url: https://emaliap.github.io/posts/posts/2026-12-02-mapping-aquaculture-suitability-blog/
+image: aquaculture.jpeg
+draft: false # Determines if render on website
+warning: false
+---
+
+![Kelp aquaculture (Photo by Greenwave)](aquaculture.jpeg)
+
+## Introduction
+
+Marine aquaculture is important for supporting the production of sustainable seafood as well as the restoration of threatened marine species. Commercial aquaculture is growing rapidly in response to high protein demands and a need for sustainable alternatives to land-based meat production [@hall2011]. Designing restorative aquaculture that provides direct ecological benefits to the environment is increasingly important given the loss of coastal habitats and ecosystem function from anthropogenic and climate impacts [@tnc2021]. Even though marine aquaculture presents a significant opportunity for sustainable food production and environmental impact mitigation, large-scale open-ocean farms are not yet common and little is known about the capacity for their expansion [@gentry2017]. 
+
+Here, I develop a function in R to determine which Exclusive Economic Zones (EEZ) on the West Coast of the United States are best suited for marine aquaculture of important species. The function outputs a map of suitable aquaculture locations based on the ideal range of suitable sea surface temperature (SST) and depth values for a target species. I demonstrate the function to investigate two important species in commercial restorative aquaculture: oysters and kelp.
+
+## About the data
+
+### Exclusive economic zones
+
+The data on US West Coast EEZ maritime boundaries were sourced from **[Marineregions.org](https://www.marineregions.org/eez.php)**. EEZ polygons were used when calculating the total suitable aquaculture area per region.
+
+### Sea surface temperature
+
+Average annual sea surface temperature (SST) data from 2008 to 2012 were sourced from **[NOAA’s 5km Daily Global Satellite Sea Surface Temperature Anomaly v3.1](https://coralreefwatch.noaa.gov/product/5km/index_5km_ssta.php)**. SST data were used when selecting ideal temperature zones for a certain species.
+
+### Bathymetry
+
+Ocean depth data were sourced from **[General Bathymetric Chart of the Oceans (GEBCO)](https://www.gebco.net/data-products/gridded-bathymetry-data#area)**. The raster stores depth below sea level as negative elevation. Bathymetry data were used when selecting ideal depth zones for a certain species.
+
+## Methods
+
+The workflow for mapping suitable aquaculture area in West Coast EEZ regions was streamlined into one function that could be applied to multiple species.
+
+**Outside of the function**, the necessary packages, West Coast EEZ shapefile, bathymetry raster, and yearly SST rasters, were imported. 
+
+```{r}
+#| code-fold: true
+#| output: false
+
+# Load necessary packages
+library(terra)
+library(tidyverse)
+library(sf)
+library(tmap)
+
+# Read in the data
+eez <- st_read('data/wc_regions_clean.shp')
+sst_2008 <- rast('data/average_annual_sst_2008.tif')
+sst_2009 <- rast('data/average_annual_sst_2009.tif')
+sst_2010 <- rast('data/average_annual_sst_2010.tif')
+sst_2011 <- rast('data/average_annual_sst_2011.tif')
+sst_2012 <- rast('data/average_annual_sst_2012.tif')
+depth <- rast('data/depth.tif')
+```
+
+
+**Within the function**, the map is generated in three steps: (1) processing the data, (2) identifying locations with suitable depth and SST conditions for the species, and (3) determining the total suitable aquaculture area within each EEZ. These steps are broken down below.
+
+### Data processing
+
+1. Combine all yearly SST rasters into one stacked raster.
+2. Reproject the Coordinate Reference Systems (CRS), resolution, and extent of the SST, depth, and EEZ datasets to match.
+3. Calculate mean SST from 2008 to 2012 with the stacked SST raster and converted from Kelvin to Celcius.
+4. Stack the depth and SST rasters now that their resolutions, extents, and CRSs match.
+
+### Find suitable aquaculture locations
+
+1. Reclassify SST and depth data into locations that are suitable (classified as 1) and unsuitable (classified as 0) for the species.
+2. Re-stack the classified rasters.
+3. Calculate the locations that satisfy both SST and depth conditions by multiplying the values of the cells (1 = suitable depth and SST, 0 = does not satisfy both conditions).
+
+### Determine total suitable area within each EEZ
+
+1. Convert the West Coast EEZ polygons into a raster that matches the extent, resolution, and CRS of the suitable locations raster. Each cell is labeled with the corresponding EEZ region.
+2. Calculate the area of each EEZ cell in km^2, excluding cells that are not within a suitable SST and depth location.
+3. Mask areas that are not suitable depth and SST locations.
+4. Sum the total suitable area for each EEZ region and join it with the original EEZ dataframe.
+5. Plot the map of EEZ regions shaded by the total amount of suitable aquaculture area
+
+### Completed function
+
+The function's inputs include the target species name and their optimal SST and depth ranges. Maximum and minimum temperatures must be in degrees Celsius, while maximum and minimum depths must be in meters. The function's output is a map of the West Coast EEZ regions shaded by the total amount of suitable aquaculture area for the target species in that zone.
+
+```{r}
+suitable_aquaculture_eez <- function(
+  # Define function arguments
+  species,
+  sst_min,
+  sst_max,
+  depth_min,
+  depth_max
+) {
+
+  # Stack sst rasters
+  sst <- c(sst_2008, sst_2009, sst_2010, sst_2011, sst_2012)
+
+  # Reproject depth to match sst CRS, resolution, extent
+  depth_reprojected <- project(depth, sst)
+
+  # Reproject eez to match sst CRS, resolution, extent
+  eez_reprojected <- st_transform(eez, crs(sst))
+
+  # Take the mean SST from 2008-2012
+  mean_sst <- app(sst, fun = mean, na.rm = TRUE)
+
+  # Convert average SST from Kelvin to Celsius
+  mean_sst_c <- mean_sst - 273.15
+
+  # Stack depth and sst rasters
+  sst_depth <- c(mean_sst_c, depth_reprojected)
+
+  # Reclassify SST and depth data into locations that are suitable for the species
+  rcl_depth <- matrix(
+    c(
+      -Inf,
+      -depth_max,
+      0, # Not suitable
+      -depth_max,
+      -depth_min,
+      1, # Suitable
+      -depth_min,
+      Inf,
+      0 # Not suitable
+    ),
+    ncol = 3,
+    byrow = TRUE
+  )
+
+  rcl_sst <- matrix(
+    c(
+      -Inf,
+      sst_min,
+      0, # Not suitable
+      sst_min,
+      sst_max,
+      1, # Suitable
+      sst_max,
+      Inf,
+      0 # Not suitable
+    ),
+    ncol = 3,
+    byrow = TRUE
+  )
+
+  # Apply zone classification
+  depth_zones <- classify(depth_reprojected, rcl = rcl_depth)
+  sst_zones <- classify(mean_sst_c, rcl = rcl_sst)
+
+  # Stack classified rasters
+  suitable_zones <- c(sst_zones, depth_zones)
+
+  # Calculate locations that satisfy both SST and depth conditions
+  best_zone <- lapp(suitable_zones, fun = function(s, d) s * d)
+  names(best_zone) <- "suitable_sst_depth"
+
+  # Convert EEZ regions to raster cells
+  eez_raster <- rasterize(eez_reprojected, best_zone, field = 'rgn_id')
+
+  # Find area of cells
+  area <- cellSize(best_zone, unit = 'km', mask = TRUE)
+
+  # Select suitable depth and sst zone cells within West Coast EEZs
+  eez_masked <- mask(area, best_zone, maskvalue = 0)
+
+  # Summarize cell size variation across the extent
+  zonal_area <- zonal(eez_masked, eez_raster, fun = "sum", na.rm = TRUE)
+
+  # Join suitable area onto original vector eez data frame
+  map <- left_join(eez_reprojected, zonal_area, by = 'rgn_id')
+
+  # Create a map of EEZ regions colored by amount of suitable area
+  aquaculture_map <- tm_shape(map) +
+    tm_basemap('OpenStreetMap') +
+    tm_polygons(
+      fill = 'area', # Fill polygons based on suitable area
+      fill.legend = tm_legend(
+        title = 'Suitable area (km^2)',
+        position = tm_pos_out('right', 'center')
+      )
+    ) +
+    tm_compass(position = c('right', 'top')) +
+    tm_scalebar(position = c('left', 'bottom')) +
+    tm_title(paste('Suitable', species, 'aquaculture area within each EEZ'), fontface = "bold") +
+    tm_legend(position = tm_pos_out('right', 'center'))
+
+  return(aquaculture_map)
+}
+```
+
+## Results
+
+![Oyster aquaculture (Photo by Surfrider Foundation)](oyster.jpeg)
+
+### Oyster map
+
+Oyster's ideal growing conditions are 11 to 30 degrees Celsius and 0 to 70 meters. The map displays that the Central California EEZ has the highest amount of suitable area for oyster aquaculture, with 4,000 to 5,000 km^2 of suitable habitat. The Northern California EEZ has the least amount of suitable area, with less than 1,000 km^2 of suitable habitat.
+
+```{r}
+#| code-fold: true
+
+# Oyster map
+suitable_aquaculture_eez(
+  species = 'oyster',
+  sst_min = 11,
+  sst_max = 30,
+  depth_min = 0,
+  depth_max = 70
+)
+```
+
+### Giant kelp map
+
+Giant kelp (*Macrocystis pyrifera*) grows best between 5 to 20 degrees Celsius and 6 to 30 meters. The map displays that the Washington EEZ has the highest amount of suitable area for giant kelp aquaculture, with 2,500 to 3,000 km^2 of suitable habitat. The second most suitable EEZ is located in Central California, with 1,000 - 1,500 km^2 of suitable aquaculture area. Oregon, Northern California, and Southern California all have less than 1,000 km^2 of suitable habitat within their region's EEZ. 
+
+```{r}
+#| code-fold: true
+
+# Kelp map
+suitable_aquaculture_eez(
+  species = 'giant kelp',
+  sst_min = 5,
+  sst_max = 20,
+  depth_min = 6,
+  depth_max = 30
+)
+```
+
+## Discussion
+
+Mapping suitable species aquaculture zones along West Coast EEZ regions is important for assessing where there are opportunities to develop restorative commercial aquaculture farms. These results demonstrate how the R function can be used to address knowledge gaps about open-ocean aquaculture capacity. However, the function bases suitability only on SST and depth. Future analyses should incorporate additional environmental factors (e.g., dissolved oxygen) and human uses (e.g., marine protected areas) to identify sites that are both biologically suitable and practical to permit. Spatial planning of this kind helps turn restorative aquaculture from an idea into practice. For example, [Ocean Rainforest](https://www.oceanrainforest.com/) recently secured permits to begin farming giant kelp in a NOAA identified Aquaculture Opportunity Area off Ventura Harbor in California[@noaa2026]. As spatial planning tools become more refined, they can guide the growth of effective aquaculture that produces sustainable seafood and restores coastal ecosystems. 
+
+![Kelp aquaculture (Photo by Global Seafood Alliance)](kelp.jpeg)
+
+## Github
+
+The repository containing all of the code and data for this analysis can be found [here](https://github.com/emaliap/Prioritizing-potential-aquaculture.git).

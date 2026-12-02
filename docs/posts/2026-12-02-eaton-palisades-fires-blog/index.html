@@ -254,12 +254,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <section id="introduction" class="level2">
 <h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<p>Background info on fires. occured in LA county during January, 2025</p>
-<p>This analysis was broken into two parts:</p>
-<ol type="1">
-<li>Visualize the Eaton and Palisades fire scars with false color imagery</li>
-<li>Evaluate pre-fire land cover</li>
-</ol>
+<p>The Eaton and Palisades Fires burned through Los Angeles County, California in January 2025, destroying more than 16,000 structures and killing at least 30 people<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a><sup>,</sup><a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a>. Fueled by dry conditions and powerful Santa Ana winds, both the fires burned roughly 37,000 acres, making them among the most destructive wildfires in California history<a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a><sup>,</sup><a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a>. Understanding where the fires burned and what land they burned through can help with recovery planning and future wildfire risk assessment. This analysis focusses on (1) visualizing the Eaton and Palisades fire scars with false color imagery and (2) evaluating pre-fire land cover.</p>
 </section>
 <section id="visualize-the-eaton-and-palisades-fire-scars-with-false-color-imagery" class="level2">
 <h2 class="anchored" data-anchor-id="visualize-the-eaton-and-palisades-fire-scars-with-false-color-imagery">Visualize the Eaton and Palisades fire scars with false color imagery</h2>
@@ -273,9 +268,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="about-the-data" class="level3">
 <h3 class="anchored" data-anchor-id="about-the-data">About the data</h3>
 <p><strong>Fire perimeters:</strong></p>
-<p>The Eaton and Palisades fire boundaries datasets were collected by CAL FIRE<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> in January 2025.</p>
+<p>The Eaton and Palisades fire boundaries datasets were collected by CAL FIRE<a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a> in January 2025.</p>
 <p><strong>Fire scars:</strong></p>
-<p>The fire scars data includes values of surface reflectance bands. These data were collected by the Landsat 8 satellite<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a>.</p>
+<p>The fire scars data includes values of surface reflectance bands. These data were collected by the Landsat 8 satellite<a href="#fn6" class="footnote-ref" id="fnref6" role="doc-noteref"><sup>6</sup></a>.</p>
 <div id="dd1bcdcb" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Code</summary>
@@ -985,11 +980,11 @@ landsat CRS stored in spatial_ref:  PROJCS["WGS 84 / UTM zone 11N",GEOGCS["WGS 8
 <section id="about-the-data-1" class="level3">
 <h3 class="anchored" data-anchor-id="about-the-data-1">About the data</h3>
 <p><strong>Eaton and Palisades fire perimeters:</strong></p>
-<p>The Eaton and Palisades fire boundaries datasets were collected by CAL FIRE<a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a> in January 2025. These are the same datasets used in part 1 of the analysis.</p>
+<p>The Eaton and Palisades fire boundaries datasets were collected by CAL FIRE<a href="#fn7" class="footnote-ref" id="fnref7" role="doc-noteref"><sup>7</sup></a> in January 2025. These are the same datasets used in part 1 of the analysis.</p>
 <p><strong>California state boundary:</strong></p>
-<p>The shapefile with the California state boundary was sourced from the US Census Bureau’s 2016 TIGER/Line shapefiles<a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a>.</p>
+<p>The shapefile with the California state boundary was sourced from the US Census Bureau’s 2016 TIGER/Line shapefiles<a href="#fn8" class="footnote-ref" id="fnref8" role="doc-noteref"><sup>8</sup></a>.</p>
 <p><strong>Land cover:</strong></p>
-<p>Annual land use land cover (9-class) V2 maps were produced by Impact Observatory, Microsoft and Esri from Sentinel-2 imagery<a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a>. They are categorical rasters with a 10 m x 10 m pixel resolution and one map per year from 2017 to 2023. The data is accessed through the Microsoft Planetary Computer (MPC) STAC catalog.</p>
+<p>Annual land use land cover (9-class) V2 maps were produced by Impact Observatory, Microsoft and Esri from Sentinel-2 imagery<a href="#fn9" class="footnote-ref" id="fnref9" role="doc-noteref"><sup>9</sup></a>. They are categorical rasters with a 10 m x 10 m pixel resolution and one map per year from 2017 to 2023. The data is accessed through the Microsoft Planetary Computer (MPC) STAC catalog.</p>
 <p><strong>Land cover class labels:</strong></p>
 <p>A CSV with the code, name, and color of each land cover class.</p>
 <div id="ddb1223d" class="cell" data-execution_count="13">
@@ -1671,11 +1666,15 @@ lulc no-data value:  0</code></pre>
 <div id="quarto-appendix" class="default"><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
 
 <ol>
-<li id="fn1"><p>CAL FIRE (2025). Palisades and Eaton Dissolved Fire Perimeters. ArcGIS Hub. <a href="">https://hub.arcgis.com/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about</a><a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn2"><p>Planetary Computer. (1982 – Present). Landsat Collection 2 (Level-2). Microsoft. <a href="">10.5066/P9OGBGM6</a><a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn3"><p>CAL FIRE (2025). Palisades and Eaton Dissolved Fire Perimeters. ArcGIS Hub. <a href="">https://hub.arcgis.com/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about</a><a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn4"><p>U.S. Census Bureau (2016). TIGER/Line Shapefiles: States (2016). U.S. Census Bureau. <a href="">https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.2016.html</a><a href="#fnref4" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn5"><p>Impact Observatory, Microsoft, and Esri (2023). 10m Annual Land Use Land Cover (9-class) V2. Microsoft Planetary Computer. <a href="">https://planetarycomputer.microsoft.com/dataset/io-lulc-annual-v02</a><a href="#fnref5" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn1"><p>CAL FIRE (2025). Incidents: Palisades and Eaton Fires. <a href="">https://www.fire.ca.gov/incidents/2025/1/7/palisades-fire</a><a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>CAL FIRE (2025). Incidents: Eaton Fire. <a href="">https://www.fire.ca.gov/incidents/2025/1/7/eaton-fire/updates/d4ac8e8b-81ff-4c21-b605-54a73a65fd3b</a><a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p>CAL FIRE (2025). Incidents: Palisades and Eaton Fires. <a href="">https://www.fire.ca.gov/incidents/2025/1/7/palisades-fire</a><a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn4"><p>CAL FIRE (2025). Incidents: Eaton Fire. <a href="">https://www.fire.ca.gov/incidents/2025/1/7/eaton-fire/updates/d4ac8e8b-81ff-4c21-b605-54a73a65fd3b</a><a href="#fnref4" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn5"><p>CAL FIRE (2025). Palisades and Eaton Dissolved Fire Perimeters. ArcGIS Hub. <a href="">https://hub.arcgis.com/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about</a><a href="#fnref5" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn6"><p>Planetary Computer. (1982 – Present). Landsat Collection 2 (Level-2). Microsoft. <a href="">10.5066/P9OGBGM6</a><a href="#fnref6" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn7"><p>CAL FIRE (2025). Palisades and Eaton Dissolved Fire Perimeters. ArcGIS Hub. <a href="">https://hub.arcgis.com/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about</a><a href="#fnref7" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn8"><p>U.S. Census Bureau (2016). TIGER/Line Shapefiles: States (2016). U.S. Census Bureau. <a href="">https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.2016.html</a><a href="#fnref8" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn9"><p>Impact Observatory, Microsoft, and Esri (2023). 10m Annual Land Use Land Cover (9-class) V2. Microsoft Planetary Computer. <a href="">https://planetarycomputer.microsoft.com/dataset/io-lulc-annual-v02</a><a href="#fnref9" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 </ol>
 </section><section class="quarto-appendix-contents" id="quarto-citation"><h2 class="anchored quarto-appendix-heading">Citation</h2><div><div class="quarto-appendix-secondary-label">BibTeX citation:</div><pre class="sourceCode code-with-copy quarto-appendix-bibtex"><code class="sourceCode bibtex">@online{partlow2026,
   author = {Partlow, Emalia},

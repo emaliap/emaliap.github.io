@@ -1,0 +1,12 @@
+---
+title: "Biases in Restoration Ecology and Lessons for Kelp Forests"
+description: ""
+date: 12-02-2026
+categories: [MEDS]
+bibliography: references.bib
+citation: 
+    url: https://emaliap.github.io/posts/2026-11-11-biases-restoration-ecology-blog/
+image: kelp_forest.jpeg
+draft: false # Determines if render on website
+warning: false
+---

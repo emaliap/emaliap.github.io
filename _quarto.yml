@@ -23,5 +23,4 @@ format:
     toc: true
     page-layout: full
 
-
-
+freeze: auto # Re-render posts only when a change to the source file is made
